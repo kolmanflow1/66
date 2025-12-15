@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Examen Civique Français</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f8;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 800px;
+  margin: auto;
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 8px;
+}
+h1 {
+  color: #003366;
+}
+.question {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+.answers button {
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid #ccc;
+  background: #f9f9f9;
+  cursor: pointer;
+  text-align: left;
+}
+.answers button:hover {
+  background: #e6eef6;
+}
+.correct {
+  background: #c8e6c9 !important;
+}
+.wrong {
+  background: #ffcdd2 !important;
+}
+#nextBtn {
+  margin-top: 20px;
+  padding: 12px 20px;
+  background: #0055a5;
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: none;
+}
+#score {
+  font-size: 20px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>Quiz – Examen civique français</h1>
+<div id="quiz">
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+</div>
+<button id="nextBtn" onclick="nextQuestion()">Question suivante</button>
+<p id="score"></p>
+</div>
+
+<script>
+const questions = [
+  {
+    question: "Quelle est la devise de la République française ?",
+    answers: [
+      { text: "Liberté – Justice – Solidarité", correct: false },
+      { text: "Liberté – Égalité – Fraternité", correct: true },
+      { text: "Travail – Famille – Patrie", correct: false },
+      { text: "Égalité – Neutralité – Paix", correct: false }
+    ]
+  },
+  {
+    question: "La laïcité signifie :",
+    answers: [
+      { text: "L’interdiction des religions", correct: false },
+      { text: "La neutralité de l’État vis-à-vis des religions", correct: true },
+      { text: "Une religion officielle", correct: false },
+      { text: "L’obligation de croire", correct: false }
+    ]
+  },
+  {
+    question: "Le Président de la République est élu pour :",
+    answers: [
+      { text: "4 ans", correct: false },
+      { text: "5 ans", correct: true },
+      { text: "6 ans", correct: false },
+      { text: "7 ans", correct: false }
+    ]
+  },
+  {
+    question: "Combien de questions comporte l’examen civique (en général) ?",
+    answers: [
+      { text: "20", correct: false },
+      { text: "30", correct: false },
+      { text: "40", correct: true },
+      { text: "60", correct: false }
+    ]
+  },
+  {
+    question: "La justice en France est :",
+    answers: [
+      { text: "Sous l’autorité du Président", correct: false },
+      { text: "Indépendante", correct: true },
+      { text: "Sous l’armée", correct: false },
+      { text: "Sous le Parlement", correct: false }
+    ]
+  }
+  // const questions = [
+{question:"Quelle est la devise de la République française ?",answers:[{text:"Liberté – Justice – Solidarité",correct:false},{text:"Liberté – Égalité – Fraternité",correct:true},{text:"Travail – Famille – Patrie",correct:false},{text:"Égalité – Neutralité – Paix",correct:false}]},
+{question:"La France est une République :",answers:[{text:"Religieuse",correct:false},{text:"Monarchique",correct:false},{text:"Démocratique",correct:true},{text:"Autoritaire",correct:false}]},
+{question:"La laïcité signifie :",answers:[{text:"Interdiction des religions",correct:false},{text:"Neutralité de l’État vis-à-vis des religions",correct:true},{text:"Religion officielle",correct:false},{text:"Obligation de croire",correct:false}]},
+{question:"Le Président de la République est élu pour :",answers:[{text:"4 ans",correct:false},{text:"5 ans",correct:true},{text:"6 ans",correct:false},{text:"7 ans",correct:false}]},
+{question:"Qui élit le Président de la République ?",answers:[{text:"Le Parlement",correct:false},{text:"Le peuple",correct:true},{text:"Le Sénat",correct:false},{text:"Le gouvernement",correct:false}]},
+{question:"Le Parlement est composé de :",answers:[{text:"Assemblée nationale et Sénat",correct:true},{text:"Président et Premier ministre",correct:false},{text:"Maires et préfets",correct:false},{text:"Conseil constitutionnel",correct:false}]},
+{question:"Qui dirige le gouvernement ?",answers:[{text:"Le Président",correct:false},{text:"Le Premier ministre",correct:true},{text:"Le Sénat",correct:false},{text:"Le préfet",correct:false}]},
+{question:"La justice en France est :",answers:[{text:"Sous le gouvernement",correct:false},{text:"Indépendante",correct:true},{text:"Sous l’armée",correct:false},{text:"Sous le Parlement",correct:false}]},
+{question:"La Constitution actuelle date de :",answers:[{text:"1946",correct:false},{text:"1958",correct:true},{text:"1968",correct:false},{text:"1981",correct:false}]},
+{question:"Les lois s’appliquent :",answers:[{text:"Seulement aux Français",correct:false},{text:"À tous sur le territoire",correct:true},{text:"Aux élus seulement",correct:false},{text:"Aux fonctionnaires",correct:false}]},
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const nextBtn = document.getElementById("nextBtn");
+const scoreEl = document.getElementById("score");
+
+function showQuestion() {
+  resetState();
+  let q = questions[currentQuestion];
+  questionEl.innerText = (currentQuestion + 1) + ". " + q.question;
+  q.answers.forEach(answer => {
+    const btn = document.createElement("button");
+    btn.innerText = answer.text;
+    btn.onclick = () => selectAnswer(btn, answer.correct);
+    answersEl.appendChild(btn);
+  });
+}
+
+function resetState() {
+  nextBtn.style.display = "none";
+  answersEl.innerHTML = "";
+}
+
+function selectAnswer(button, correct) {
+  if (correct) {
+    button.classList.add("correct");
+    score++;
+  } else {
+    button.classList.add("wrong");
+  }
+  Array.from(answersEl.children).forEach(btn => btn.disabled = true);
+  nextBtn.style.display = "block";
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showScore();
+  }
+}
+
+function showScore() {
+  quiz.innerHTML = "";
+  scoreEl.innerText = `Résultat final : ${score} / ${questions.length}`;
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
